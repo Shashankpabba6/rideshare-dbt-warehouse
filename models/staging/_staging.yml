@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_trips
+    description: Latest version of every trip.
+    columns:
+      - name: trip_id
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              values: [completed, rider_cancelled, driver_cancelled, no_driver, refunded]
+      - name: fare_inr
+        tests: [non_negative]
+      - name: city_id
+        tests:
+          - relationships: { to: ref('stg_cities'), field: city_id }
+      - name: driver_id
+        tests:
+          - relationships: { to: ref('stg_drivers'), field: driver_id }
+    tests:
+      - ordered_timestamps:
+          columns: [requested_at, accepted_at, started_at, completed_at]
+
+  - name: stg_payments
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: trip_id
+        tests:
+          - relationships: { to: ref('stg_trips'), field: trip_id }
+      - name: kind
+        tests:
+          - accepted_values: { values: [charge, refund] }
+
+  - name: stg_drivers
+    columns:
+      - name: driver_id
+        tests: [unique, not_null]
+      - name: vehicle_type
+        tests:
+          - accepted_values: { values: [auto, mini, sedan, suv] }
+
+  - name: stg_riders
+    columns:
+      - name: rider_id
+        tests: [unique, not_null]
+
+  - name: stg_cities
+    columns:
+      - name: city_id
+        tests: [unique, not_null]

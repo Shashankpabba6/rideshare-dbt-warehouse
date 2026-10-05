@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Nightly CSV extracts from the production database (see generator/generate.py).
+    meta:
+      external_location: "read_csv('data/raw/{name}.csv', header = true, auto_detect = true)"
+    tables:
+      - name: cities
+      - name: riders
+      - name: drivers
+        description: Full extract of the drivers table as of the export date.
+      - name: trips
+        description: One file per day. A trip is re-exported whenever it changes (e.g. refunded).
+        meta:
+          external_location: "read_csv('data/raw/trips/*.csv', header = true, union_by_name = true, filename = true)"
+        loaded_at_field: updated_at
+        freshness:
+          warn_after: { count: 2, period: day }
+      - name: payments
+        meta:
+          external_location: "read_csv('data/raw/payments/*.csv', header = true, union_by_name = true, filename = true)"
