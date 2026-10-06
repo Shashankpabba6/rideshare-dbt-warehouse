@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: fct_trips
+    description: One row per trip request. Money columns reconcile to stg_payments.
+    columns:
+      - name: trip_id
+        tests: [unique, not_null]
+      - name: net_fare_inr
+        tests: [non_negative]
+      - name: driver_earnings_inr
+        tests: [non_negative]
+      - name: rider_id
+        tests:
+          - relationships: { to: ref('dim_riders'), field: rider_id }
+
+  - name: dim_drivers
+    description: SCD type 2 driver dimension (from snap_drivers).
+    columns:
+      - name: driver_sk
+        tests: [unique, not_null]
+
+  - name: dim_riders
+    columns:
+      - name: rider_id
+        tests: [unique, not_null]
