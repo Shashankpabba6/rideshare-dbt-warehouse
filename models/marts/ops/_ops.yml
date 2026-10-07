@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: ops_city_daily_marketplace
+    tests:
+      - dbt_utils_like_unique_combination: { columns: [trip_date, city_name] }
+  - name: ops_rider_weekly_retention
+    columns:
+      - name: retention
+        tests: [non_negative]
+
+exposures:
+  - name: city_ops_dashboard
+    type: dashboard
+    maturity: medium
+    description: Daily marketplace health dashboard used by city ops leads.
+    depends_on:
+      - ref('ops_city_daily_marketplace')
+      - ref('fin_daily_city_revenue')
+    owner:
+      name: Analytics Engineering

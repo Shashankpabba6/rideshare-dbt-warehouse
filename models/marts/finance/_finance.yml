@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: fin_daily_city_revenue
+    description: Daily revenue per city, the table finance reconciles against payments.
+    tests:
+      - dbt_utils_like_unique_combination:
+          columns: [trip_date, city_name]
+    columns:
+      - name: take_rate
+        tests: [non_negative]
+
+  - name: fin_driver_weekly_payouts
+    tests:
+      - dbt_utils_like_unique_combination:
+          columns: [week_start, driver_id]
