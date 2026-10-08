@@ -124,8 +124,10 @@ def simulate(until: date, seed: int = 21):
                     open_trips.append(row)
 
         # a few completed trips from the last days get refunded -> the trip is re-exported
+        refunded = set()
         for row in [r for r in open_trips if (d - r["completed_at"].date()).days in (1, 2)]:
             if rng.random() < 0.012:
+                refunded.add(row["trip_id"])
                 upd = {**row, "status": "refunded",
                        "updated_at": datetime(d.year, d.month, d.day, int(rng.integers(8, 22)), int(rng.integers(60)))}
                 day_rows.append(upd)
@@ -133,7 +135,8 @@ def simulate(until: date, seed: int = 21):
                                  "amount_inr": -row["fare_inr"], "tip_inr": 0.0, "method": row["payment_method"],
                                  "kind": "refund", "_day": d})
                 pid += 1
-        open_trips = [r for r in open_trips if (d - r["completed_at"].date()).days < 3]
+        # a trip can only be refunded once
+        open_trips = [r for r in open_trips if (d - r["completed_at"].date()).days < 3 and r["trip_id"] not in refunded]
         trips.append((d, pd.DataFrame(day_rows)))
 
     return riders, drivers, trips, pd.DataFrame(payments)
