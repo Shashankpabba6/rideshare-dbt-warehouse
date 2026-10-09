@@ -1,0 +1,6 @@
+.git
+data
+target
+logs
+dbt_packages
+__pycache__

@@ -1,0 +1,30 @@
+x-dbt: &dbt
+  build: .
+  image: rideshare-dbt:latest
+  volumes:
+    - ./data:/app/data
+    - ./target:/app/target
+
+services:
+  # first load: August 1-20
+  generate:
+    <<: *dbt
+    entrypoint: ["python", "-m", "generator.generate"]
+    command: ["--until", "2026-08-20"]
+    profiles: ["tools"]
+
+  dbt:
+    <<: *dbt
+    command: ["build"]
+
+  docs:
+    <<: *dbt
+    command: ["docs", "serve", "--host", "0.0.0.0", "--port", "8080", "--no-browser"]
+    ports: ["8080:8080"]
+    profiles: ["tools"]
+
+  pytest:
+    <<: *dbt
+    entrypoint: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/python"]
+    command: []
+    profiles: ["tools"]
